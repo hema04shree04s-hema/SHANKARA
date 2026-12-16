@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack – Academic Performance Monitoring System</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0f172a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 3rem;
+        }
+
+        /* Header & Role Switcher */
+        header {
+            background: var(--secondary);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            display: block;
+        }
+
+        .role-controls {
+            display: flex;
+            gap: 0.5rem;
+            background: #1e293b;
+            padding: 0.25rem;
+            border-radius: 8px;
+        }
+
+        .role-btn {
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            color: #cbd5e1;
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Cards & Stats */
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            color: var(--secondary);
+        }
+
+        /* Forms & Controls */
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select {
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+        .btn-edit { background: #e2e8f0; color: var(--text); padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+
+        /* Responsive Table */
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        /* Badges */
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-good { background: #dcfce7; color: var(--success); }
+        .badge-warn { background: #fef3c7; color: var(--warning); }
+        .badge-bad { background: #fee2e2; color: var(--danger); }
+
+        /* Modal for Editing */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <h1>EduTrack</h1>
+        <span>Academic Performance Monitoring System</span>
+    </div>
+    <div class="role-controls">
+        <button id="btnStudentView" class="role-btn active" onclick="switchRole('student')">Student Portal</button>
+        <button id="btnTeacherView" class="role-btn" onclick="switchRole('teacher')">Teacher Dashboard</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ==================== STUDENT PORTAL ==================== -->
+    <section id="studentView">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="section-header" style="margin-bottom: 0;">
+                <div>
+                    <h2>Student Performance Lookup</h2>
+                    <p style="font-size: 0.85rem; color: var(--muted);">Select your USN to view attendance, internal marks, and SGPA/CGPA.</p>
+                </div>
+                <select id="studentSelector" onchange="renderStudentPortal()" style="min-width: 240px;">
+                    <!-- Populated via JS -->
+                </select>
+            </div>
+        </div>
+
+        <div id="studentProfileContent">
+            <div class="grid-stats">
+                <div class="card">
+                    <div class="stat-label">Student Name & USN</div>
+                    <div class="stat-value" id="stName" style="font-size: 1.25rem;">-</div>
+                    <div id="stUsn" style="font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem;">-</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Overall Attendance</div>
+                    <div class="stat-value" id="stAttendance">0%</div>
+                    <div id="stAttStatus" style="margin-top: 0.25rem;"></div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Current SGPA</div>
+                    <div class="stat-value" id="stSgpa">0.00</div>
+                    <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">Scale of 10.0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Cumulative CGPA</div>
+                    <div class="stat-value" id="stCgpa">0.00</div>
+                    <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">Overall Standing</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1rem;">Subject-Wise Breakdown</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject Code & Name</th>
+                                <th>Attendance (%)</th>
+                                <th>IA Marks (Max 50)</th>
+                                <th>Semester Grade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentSubjectsBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TEACHER DASHBOARD ==================== -->
+    <section id="teacherView" class="hidden">
+        <div class="grid-stats">
+            <div class="card">
+                <div class="stat-label">Total Enrolled Students</div>
+                <div class="stat-value" id="tTotalStudents">0</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Class Average CGPA</div>
+                <div class="stat-value" id="tAvgCgpa">0.00</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Low Attendance (&lt;75%)</div>
+                <div class="stat-value" id="tLowAttendance" style="color: var(--danger);">0</div>
+            </div>
+        </div>
+
+        <!-- Add New Student Form -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="section-header">
+                <h3>Add New Student Record</h3>
+                <button class="btn btn-edit" onclick="resetDemoData()">Reset to Sample Data</button>
+            </div>
+            <form id="addStudentForm" onsubmit="handleAddStudent(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>USN *</label>
+                        <input type="text" id="newUsn" placeholder="e.g., 1SJ24CS046" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="newName" placeholder="e.g., Hemashree S" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Semester *</label>
+                        <input type="number" id="newSem" min="1" max="8" value="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Attendance (%) *</label>
+                        <input type="number" id="newAtt" min="0" max="100" step="0.1" placeholder="88" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Internal Marks (Avg / 50) *</label>
+                        <input type="number" id="newIa" min="0" max="50" placeholder="44" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SGPA (0 - 10) *</label>
+                        <input type="number" id="newSgpa" min="0" max="10" step="0.01" placeholder="8.95" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CGPA (0 - 10) *</label>
+                        <input type="number" id="newCgpa" min="0" max="10" step="0.01" placeholder="8.80" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Save Student Record</button>
+            </form>
+        </div>
+
+        <!-- Manage All Students Table -->
+        <div class="card">
+            <div class="section-header">
+                <h3>Manage Student Records</h3>
+                <input type="text" id="searchInput" onkeyup="renderTeacherDashboard()" placeholder="Search by Name or USN..." style="min-width: 240px;">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>USN</th>
+                            <th>Student Name</th>
+                            <th>Sem</th>
+                            <th>Attendance</th>
+                            <th>Avg IA (/50)</th>
+                            <th>SGPA</th>
+                            <th>CGPA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTableBody">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- ==================== EDIT MODAL ==================== -->
+<div id="editModal" class="modal-backdrop">
+    <div class="modal">
+        <div class="section-header">
+            <h3>Edit Student Record</h3>
+            <button class="btn btn-edit" onclick="closeEditModal()">✕</button>
+        </div>
+        <form id="editStudentForm" onsubmit="handleUpdateStudent(event)">
+            <input type="hidden" id="editOriginalUsn">
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="form-group">
+                    <label>USN</label>
+                    <input type="text" id="editUsn" required>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>Semester</label>
+                    <input type="number" id="editSem" min="1" max="8" required>
+                </div>
+                <div class="form-group">
+                    <label>Attendance (%)</label>
+                    <input type="number" id="editAtt" min="0" max="100" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>Internal Marks (/50)</label>
+                    <input type="number" id="editIa" min="0" max="50" required>
+                </div>
+                <div class="form-group">
+                    <label>SGPA</label>
+                    <input type="number" id="editSgpa" min="0" max="10" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>CGPA</label>
+                    <input type="number" id="editCgpa" min="0" max="10" step="0.01" required>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+                <button type="button" class="btn btn-edit" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-success">Update Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'edutrack_students_v2';
+
+    // Default Initial Dataset
+    const defaultStudents = [
+        {
+            usn: '1SJ24CS046',
+            name: 'Hemashree S',
+            sem: 5,
+            attendance: 92,
+            iaMarks: 46,
+            sgpa: 9.15,
+            cgpa: 8.95
+        },
+        {
+            usn: '1SJ24CS012',
+            name: 'Aarav Sharma',
+            sem: 5,
+            attendance: 81,
+            iaMarks: 39,
+            sgpa: 8.20,
+            cgpa: 8.05
+        },
+        {
+            usn: '1SJ24CS028',
+            name: 'Diya Nair',
+            sem: 5,
+            attendance: 68,
+            iaMarks: 31,
+            sgpa: 7.10,
+            cgpa: 7.35
+        }
+    ];
+
+    // Load data from localStorage or initialize
+    let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultStudents];
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+        refreshAllViews();
+    }
+
+    // Role Switcher Logic (Direct Access - No Blocked Logins)
+    function switchRole(role) {
+        const studentView = document.getElementById('studentView');
+        const teacherView = document.getElementById('teacherView');
+        const btnStudent = document.getElementById('btnStudentView');
+        const btnTeacher = document.getElementById('btnTeacherView');
+
+        if (role === 'teacher') {
+            studentView.classList.add('hidden');
+            teacherView.classList.remove('hidden');
+            btnTeacher.classList.add('active');
+            btnStudent.classList.remove('active');
+            renderTeacherDashboard();
+        } else {
+            teacherView.classList.add('hidden');
+            studentView.classList.remove('hidden');
+            btnStudent.classList.add('active');
+            btnTeacher.classList.remove('active');
+            populateStudentSelector();
+            renderStudentPortal();
+        }
+    }
+
+    // Populate Student Dropdown
+    function populateStudentSelector() {
+        const selector = document.getElementById('studentSelector');
+        const currentVal = selector.value;
+        selector.innerHTML = '';
+
+        students.forEach(st => {
+            const option = document.createElement('option');
+            option.value = st.usn;
+            option.textContent = `${st.usn} — ${st.name}`;
+            selector.appendChild(option);
+        });
+
+        if (currentVal && students.some(s => s.usn === currentVal)) {
+            selector.value = currentVal;
+        }
+    }
+
+    // Render Student Portal
+    function renderStudentPortal() {
+        const selectedUsn = document.getElementById('studentSelector').value;
+        const student = students.find(s => s.usn === selectedUsn) || students[0];
+
+        if (!student) return;
+
+        document.getElementById('stName').textContent = student.name;
+        document.getElementById('stUsn').textContent = `USN: ${student.usn} | Semester ${student.sem}`;
+        document.getElementById('stAttendance').textContent = `${student.attendance}%`;
+        document.getElementById('stSgpa').textContent = Number(student.sgpa).toFixed(2);
+        document.getElementById('stCgpa').textContent = Number(student.cgpa).toFixed(2);
+
+        const attStatus = document.getElementById('stAttStatus');
+        if (student.attendance >= 85) {
+            attStatus.innerHTML = '<span class="badge badge-good">Eligible & Safe</span>';
+        } else if (student.attendance >= 75) {
+            attStatus.innerHTML = '<span class="badge badge-warn">Borderline (Min 75%)</span>';
+        } else {
+            attStatus.innerHTML = '<span class="badge badge-bad">Shortage Warning</span>';
+        }
+
+        // Generate realistic subject breakdown derived from student's metrics
+        const subjects = [
+            { code: 'BCS501', name: 'Software Engineering & Project Mgmt', att: Math.min(100, student.attendance + 2), ia: Math.min(50, student.iaMarks + 1) },
+            { code: 'BCS502', name: 'Computer Networks', att: student.attendance, ia: student.iaMarks },
+            { code: 'BCS503', name: 'Theory of Computation', att: Math.max(50, student.attendance - 3), ia: Math.max(15, student.iaMarks - 2) },
+            { code: 'BCSL504', name: 'Web Technology Lab', att: Math.min(100, student.attendance + 4), ia: Math.min(50, student.iaMarks + 3) }
+        ];
+
+        const tbody = document.getElementById('studentSubjectsBody');
+        tbody.innerHTML = subjects.map(sub => {
+            const grade = sub.ia >= 45 ? 'O' : sub.ia >= 40 ? 'A+' : sub.ia >= 35 ? 'A' : sub.ia >= 25 ? 'B' : 'C';
+            const badgeClass = sub.att >= 75 ? 'badge-good' : 'badge-bad';
+            const statusText = sub.att >= 75 ? 'Eligible' : 'Detained Risk';
+            return `
+                <tr>
+                    <td><strong>${sub.code}</strong> - ${sub.name}</td>
+                    <td>${sub.att}%</td>
+                    <td>${sub.ia} / 50</td>
+                    <td><strong>${grade}</strong></td>
+                    <td><span class="badge ${badgeClass}">${statusText}</span></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Render Teacher Dashboard
+    function renderTeacherDashboard() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = students.filter(s =>
+            s.name.toLowerCase().includes(searchTerm) ||
+            s.usn.toLowerCase().includes(searchTerm)
+        );
+
+        // Update Top Stats
+        document.getElementById('tTotalStudents').textContent = students.length;
+        const avgCgpa = students.length
+            ? (students.reduce((acc, s) => acc + Number(s.cgpa), 0) / students.length).toFixed(2)
+            : '0.00';
+        document.getElementById('tAvgCgpa').textContent = avgCgpa;
+        const lowAttCount = students.filter(s => Number(s.attendance) < 75).length;
+        document.getElementById('tLowAttendance').textContent = lowAttCount;
+
+        // Render Table
+        const tbody = document.getElementById('teacherTableBody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted);">No student records found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(st => {
+            const attBadge = st.attendance >= 75 ? 'badge-good' : 'badge-bad';
+            return `
+                <tr>
+                    <td><strong>${st.usn}</strong></td>
+                    <td>${st.name}</td>
+                    <td>${st.sem}</td>
+                    <td><span class="badge ${attBadge}">${st.attendance}%</span></td>
+                    <td>${st.iaMarks} / 50</td>
+                    <td>${Number(st.sgpa).toFixed(2)}</td>
+                    <td><strong>${Number(st.cgpa).toFixed(2)}</strong></td>
+                    <td>
+                        <button class="btn btn-edit" onclick="openEditModal('${st.usn}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteStudent('${st.usn}')">Delete</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Add Student
+    function handleAddStudent(e) {
+        e.preventDefault();
+        const usn = document.getElementById('newUsn').value.trim().toUpperCase();
+
+        if (students.some(s => s.usn === usn)) {
+            alert('A student with this USN already exists!');
+            return;
+        }
+
+        const newStudent = {
+            usn: usn,
+            name: document.getElementById('newName').value.trim(),
+            sem: Number(document.getElementById('newSem').value),
+            attendance: Number(document.getElementById('newAtt').value),
+            iaMarks: Number(document.getElementById('newIa').value),
+            sgpa: Number(document.getElementById('newSgpa').value),
+            cgpa: Number(document.getElementById('newCgpa').value)
+        };
+
+        students.push(newStudent);
+        e.target.reset();
+        document.getElementById('newSem').value = 5;
+        saveData();
+    }
+
+    // Open Edit Modal
+    function openEditModal(usn) {
+        const student = students.find(s => s.usn === usn);
+        if (!student) return;
+
+        document.getElementById('editOriginalUsn').value = student.usn;
+        document.getElementById('editUsn').value = student.usn;
+        document.getElementById('editName').value = student.name;
+        document.getElementById('editSem').value = student.sem;
+        document.getElementById('editAtt').value = student.attendance;
+        document.getElementById('editIa').value = student.iaMarks;
+        document.getElementById('editSgpa').value = student.sgpa;
+        document.getElementById('editCgpa').value = student.cgpa;
+
+        document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.remove('open');
+    }
+
+    // Save Edited Student
+    function handleUpdateStudent(e) {
+        e.preventDefault();
+        const originalUsn = document.getElementById('editOriginalUsn').value;
+        const updatedUsn = document.getElementById('editUsn').value.trim().toUpperCase();
+
+        const index = students.findIndex(s => s.usn === originalUsn);
+        if (index === -1) return;
+
+        students[index] = {
+            usn: updatedUsn,
+            name: document.getElementById('editName').value.trim(),
+            sem: Number(document.getElementById('editSem').value),
+            attendance: Number(document.getElementById('editAtt').value),
+            iaMarks: Number(document.getElementById('editIa').value),
+            sgpa: Number(document.getElementById('editSgpa').value),
+            cgpa: Number(document.getElementById('editCgpa').value)
+        };
+
+        closeEditModal();
+        saveData();
+    }
+
+    // Delete Student
+    function deleteStudent(usn) {
+        if (!confirm(`Delete record for ${usn}?`)) return;
+        students = students.filter(s => s.usn !== usn);
+        saveData();
+    }
+
+    // Reset Data
+    function resetDemoData() {
+        if (!confirm('Reset all records back to default sample data?')) return;
+        students = [...defaultStudents];
+        saveData();
+    }
+
+    function refreshAllViews() {
+        populateStudentSelector();
+        renderStudentPortal();
+        renderTeacherDashboard();
+    }
+
+    // Initialize App on Load
+    refreshAllViews();
+</script>
+
+</body>
+</html>
